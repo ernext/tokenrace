@@ -53,6 +53,58 @@ class PromptHashTest(unittest.TestCase):
         # L'hash usa gli stessi messaggi che run_once invia al server
         self.assertEqual(bench.build_messages(self.prompt), [{"role": "user", "content": self.prompt}])
 
+    def test_construction_v1_pinned(self):
+        # Vettore bloccato: la 1.0.3 produceva questo valore per questo carico.
+        # Se cambia, i CSV della 1.0.3 non sono più confrontabili: regressione.
+        self.assertEqual(self.h, "ca1b8d8872d4")
+
+
+class WorkloadHashesTest(unittest.TestCase):
+    """Split degli hash in contenuto, parametri e versione (1.0.4)."""
+
+    def setUp(self):
+        self.prompt = presets("en")["short"]
+        self.w = bench.workload_hashes(self.prompt, **BASE)
+
+    def test_keys_and_combined(self):
+        self.assertEqual(set(self.w), {"prompt_hash", "prompt_hash_content",
+                                       "prompt_hash_params", "hash_version"})
+        self.assertEqual(self.w["prompt_hash"], bench.prompt_hash(self.prompt, **BASE))
+        for k in ("prompt_hash_content", "prompt_hash_params"):
+            self.assertRegex(self.w[k], re.compile(r"^[0-9a-f]{12}$"))
+        self.assertGreaterEqual(self.w["hash_version"], 2)
+
+    def test_content_changes_only_with_prompt(self):
+        other = bench.workload_hashes(self.prompt.replace("story", "tale", 1), **BASE)
+        self.assertNotEqual(self.w["prompt_hash_content"], other["prompt_hash_content"])
+        self.assertEqual(self.w["prompt_hash_params"], other["prompt_hash_params"])
+
+    def test_params_change_only_with_parameters(self):
+        for key, value in (("max_tokens", 513), ("temperature", 0.1), ("seed", 43),
+                           ("request_fields", {"think": True}), ("request_fields", None)):
+            with self.subTest(key=key, value=value):
+                other = bench.workload_hashes(self.prompt, **{**BASE, key: value})
+                self.assertNotEqual(self.w["prompt_hash_params"], other["prompt_hash_params"])
+                self.assertEqual(self.w["prompt_hash_content"], other["prompt_hash_content"])
+
+    def test_payload_fields_are_all_covered(self):
+        # Guardia in CI: ogni campo che build_payload invia al server deve essere
+        # coperto dagli hash o elencato qui con un motivo. Un nuovo parametro di
+        # sampling aggiunto al payload senza hash fa fallire questo test.
+        fields = {"think": False, "chat_template_kwargs": {"enable_thinking": False}}
+        payload = bench.build_payload("m", self.prompt, 0.0, 42, 512, fields)
+        covered = {
+            "model",             # colonna a sé nel CSV
+            "messages",          # coperta dal prompt_hash_content
+            "max_tokens",        # -+
+            "temperature",       #  +- coperti dal prompt_hash_params
+            "seed",              # -+
+            "stream",            # trasporto, non carico di lavoro
+            "stream_options",    # trasporto, non carico di lavoro
+            *fields,             # campi di ragionamento, dentro il prompt_hash_params
+        }
+        self.assertEqual(set(payload) - covered, set())
+
 
 if __name__ == "__main__":
     unittest.main()
