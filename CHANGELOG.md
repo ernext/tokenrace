@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4 — 2026-12-17
+
+### Added
+
+- Prompt hash split in three columns at the end of the CSV: `prompt_hash_content` (messages sent only), `prompt_hash_params` (max tokens, temperature, seed and reasoning fields) and `hash_version` (the hash construction that produced the row; 1.0.3 rows are implicitly v1). A diff between two CSVs now says *what* changed: same content + different params means a setting changed, not the input; different content means the workload changed; both different means not comparable. `prompt_hash` itself is unchanged and still means "same workload" at a glance. Existing metrics, interface and CSV columns are unchanged.
+- CI guard: a test asserts every field sent in the request is covered by the hashes, so a new sampling parameter added to the payload without being hashed fails the test instead of silently breaking comparisons. Suggested, together with the split, by a reader in the thread on [Why your local LLM tok/s numbers don't match mine](https://dev.to/ernext/why-your-local-llm-toks-numbers-dont-match-mine-5dn6).
+
 ## 1.0.3 — 2026-11-25
 
 ### Added
