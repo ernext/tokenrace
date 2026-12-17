@@ -117,6 +117,9 @@ def make_row(ctx, rip: int, m: dict) -> dict:
                              "ram_peak", "estimated", "split_estimated",
                              "ttft_answer", "tok_s_visible", "reasoning_ratio")},
         "prompt_hash": ctx["prompt_hash"],
+        "prompt_hash_content": ctx["prompt_hash_content"],
+        "prompt_hash_params": ctx["prompt_hash_params"],
+        "hash_version": ctx["hash_version"],
     }
 
 
@@ -233,9 +236,9 @@ def run_test(t, ctx, prompt, run_id_label, measure, resp_box, status_box, live_b
     """Esegue le ripetizioni aggiornando risposta e misure in tempo reale."""
     ss = st.session_state
     p = ctx["params"]
-    # Hash calcolato sul prompt senza l'ID di run: uguale per tutte le ripetizioni
-    ctx = {**ctx, "prompt_hash": bench.prompt_hash(prompt, p["max_tokens"], p["temperature"],
-                                                   p["seed"], p["reasoning_fields"])}
+    # Hash calcolati sul prompt senza l'ID di run: uguali per tutte le ripetizioni
+    ctx = {**ctx, **bench.workload_hashes(prompt, p["max_tokens"], p["temperature"],
+                                          p["seed"], p["reasoning_fields"])}
     rows = []
     for rip in range(1, p["repetitions"] + 1):
         text = prompt

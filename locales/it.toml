@@ -175,6 +175,9 @@ ttft_answer = "TTFT risposta (s)"
 tok_s_visible = "Velocità visibile (tok/s)"
 reasoning_ratio = "Rapporto ragionamento/risposta"
 prompt_hash = "Hash del prompt"
+prompt_hash_content = "Hash del contenuto"
+prompt_hash_params = "Hash dei parametri"
+hash_version = "Versione hash"
 
 # Spiegazioni delle colonne (icona ? nelle tabelle)
 [colhelp]
@@ -186,6 +189,9 @@ tok_answer = "Token della risposta vera e propria."
 estimated = "Sì se il server non ha fornito usage e i token sono contati dai chunk."
 split_estimated = "Sì se la divisione ragionamento/risposta è stimata dai chunk."
 prompt_hash = "Impronta del prompt e dei parametri inviati (ID di run escluso): stesso valore = stesso carico."
+prompt_hash_content = "Hash dei soli messaggi inviati: stesso valore significa stesso input, anche con parametri diversi."
+prompt_hash_params = "Hash di max token, temperatura, seed e campi di ragionamento inviati: stesso valore significa stesse impostazioni."
+hash_version = "Versione della costruzione che ha generato gli hash di questa riga: confronta le righe solo a versione uguale."
 
 # Note mostrate sotto il selettore del server (chiave = id in config/servers.toml)
 [server_notes]
