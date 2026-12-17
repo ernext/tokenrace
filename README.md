@@ -135,6 +135,8 @@ In Short and Long every run starts with a unique ID, so prompt caching does not 
 
 Every CSV row also has a **prompt hash**: the first 12 hex characters of the SHA-256 of the exact messages sent (without the run ID) and of the parameters that change the workload: max tokens, temperature, seed and the reasoning fields sent. Same hash means same workload, even if `config/prompts.toml` changes between versions: use it to check that two CSVs are comparable.
 
+Since 1.0.4 each row carries three more columns: **content hash** (messages only), **params hash** (the parameters above) and **hash version**. They answer *what* changed between two runs: same content + different params means someone changed a setting, not the input; different content means the prompt changed; both different means the runs are not comparable. `hash_version` marks the definition that produced the hashes (1.0.3 rows are implicitly v1): compare rows only when the version matches.
+
 The **No reasoning** switch sends a different parameter depending on the server (✅ = tested):
 - Ollama: `reasoning_effort: "none"` ✅
 - LM Studio: `reasoning_effort: "none"` plus `chat_template_kwargs` ✅

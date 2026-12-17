@@ -135,6 +135,8 @@ In Breve e Lungo ogni ripetizione inizia con un ID univoco, così la cache del p
 
 Ogni riga del CSV ha anche un **hash del prompt**: i primi 12 caratteri esadecimali dello SHA-256 dei messaggi esatti inviati (senza l'ID di run) e dei parametri che cambiano il carico: max token, temperatura, seed e campi di ragionamento inviati. Stesso hash vuol dire stesso carico, anche se `config/prompts.toml` cambia tra una versione e l'altra: serve a verificare che due CSV siano confrontabili.
 
+Dalla 1.0.4 ogni riga porta tre colonne in più: **hash del contenuto** (solo i messaggi), **hash dei parametri** (i parametri qui sopra) e **versione hash**. Rispondono a *cosa* è cambiato tra due run: contenuto uguale e parametri diversi vuol dire che è cambiata un'impostazione, non l'input; contenuto diverso vuol dire che è cambiato il prompt; diversi entrambi vuol dire che i run non sono confrontabili. La **versione hash** indica la definizione che ha generato gli hash (le righe della 1.0.3 sono implicitamente v1): confronta le righe solo a versione uguale.
+
 L'interruttore **Senza ragionamento** invia un parametro diverso a seconda del server (✅ = provato):
 - Ollama: `reasoning_effort: "none"` ✅
 - LM Studio: `reasoning_effort: "none"` più `chat_template_kwargs` ✅

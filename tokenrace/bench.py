@@ -113,34 +113,15 @@ def build_messages(prompt: str) -> list[dict]:
     return [{"role": "user", "content": prompt}]
 
 
-def prompt_hash(prompt: str, max_tokens: int, temperature: float, seed: int,
-                request_fields: dict | None = None) -> str:
-    """Impronta del carico inviato: SHA-256 (primi 12 caratteri esadecimali).
-
-    Copre i messaggi (prompt senza l'ID casuale di run aggiunto per evitare la cache)
-    e i parametri che cambiano il carico: max_tokens, temperature, seed e i campi di
-    ragionamento inviati. Stesso prompt e stessi parametri danno sempre lo stesso hash,
-    così due CSV si confrontano anche se config/prompts.toml cambia.
-    """
-    canon = json.dumps({
-        "messages": build_messages(prompt),
-        "max_tokens": max_tokens,
-        "temperature": temperature,
-        "seed": seed,
-        "request_fields": request_fields or {},
-    }, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha256(canon.encode("utf-8")).hexdigest()[:12]
+# Versione della costruzione degli hash: sale quando cambiano i messaggi coperti, i
+# campi del params hash o la loro serializzazione. Le righe della 1.0.3, che avevano
+# solo il prompt_hash, sono implicitamente versione 1.
+HASH_VERSION = 2
 
 
-def run_once(base_url: str, model: str, prompt: str, temperature: float, seed: int,
-             max_tokens: int, on_update=None, no_reasoning: dict | None = None,
-             api_key: str = "", ram_interval: float = 0.5,
-             timeout: tuple[float, float] = (5, 600)) -> dict:
-    """Esegue una richiesta in streaming e restituisce le misure.
-
-    on_update(reasoning_text, content_text, live) viene chiamata a ogni chunk.
-    """
-    url = base_url.rstrip("/") + "/chat/completions"
+def build_payload(model: str, prompt: str, temperature: float, seed: int,
+                  max_tokens: int, no_reasoning: dict | None = None) -> dict:
+    """Corpo della richiesta inviata a /chat/completions."""
     payload = {
         "model": model,
         "messages": build_messages(prompt),
@@ -152,6 +133,60 @@ def run_once(base_url: str, model: str, prompt: str, temperature: float, seed: i
     }
     if no_reasoning:
         payload.update(no_reasoning)  # campi specifici del server (config/servers.toml)
+    return payload
+
+
+def workload_hashes(prompt: str, max_tokens: int, temperature: float, seed: int,
+                    request_fields: dict | None = None) -> dict:
+    """Impronte del carico inviato (SHA-256, primi 12 caratteri esadecimali).
+
+    - prompt_hash: carico intero, messaggi e parametri insieme, stessa costruzione
+      della 1.0.3, così i CSV vecchi restano confrontabili con i nuovi;
+    - prompt_hash_content: solo i messaggi inviati (prompt senza l'ID casuale di run);
+    - prompt_hash_params: solo i parametri che cambiano la generazione: max_tokens,
+      temperature, seed e i campi di ragionamento inviati;
+    - hash_version: versione di questa costruzione, per non confrontare righe
+      generate da definizioni diverse degli hash.
+
+    Confrontando due CSV: contenuto uguale e parametri diversi significa che è
+    cambiata un'impostazione, non l'input; contenuto diverso significa che è
+    cambiato l'input; diversi entrambi significa che i run non sono confrontabili.
+    """
+    def sha(part: dict) -> str:
+        canon = json.dumps(part, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(canon.encode("utf-8")).hexdigest()[:12]
+
+    params = {"max_tokens": max_tokens, "temperature": temperature, "seed": seed,
+              "request_fields": request_fields or {}}
+    messages = {"messages": build_messages(prompt)}
+    return {"prompt_hash": sha({**messages, **params}),
+            "prompt_hash_content": sha(messages),
+            "prompt_hash_params": sha(params),
+            "hash_version": HASH_VERSION}
+
+
+def prompt_hash(prompt: str, max_tokens: int, temperature: float, seed: int,
+                request_fields: dict | None = None) -> str:
+    """Impronta del carico inviato: SHA-256 (primi 12 caratteri esadecimali).
+
+    Copre i messaggi (prompt senza l'ID casuale di run aggiunto per evitare la cache)
+    e i parametri che cambiano il carico: max_tokens, temperature, seed e i campi di
+    ragionamento inviati. Stesso prompt e stessi parametri danno sempre lo stesso hash,
+    così due CSV si confrontano anche se config/prompts.toml cambia.
+    """
+    return workload_hashes(prompt, max_tokens, temperature, seed, request_fields)["prompt_hash"]
+
+
+def run_once(base_url: str, model: str, prompt: str, temperature: float, seed: int,
+             max_tokens: int, on_update=None, no_reasoning: dict | None = None,
+             api_key: str = "", ram_interval: float = 0.5,
+             timeout: tuple[float, float] = (5, 600)) -> dict:
+    """Esegue una richiesta in streaming e restituisce le misure.
+
+    on_update(reasoning_text, content_text, live) viene chiamata a ogni chunk.
+    """
+    url = base_url.rstrip("/") + "/chat/completions"
+    payload = build_payload(model, prompt, temperature, seed, max_tokens, no_reasoning)
 
     ram = RamSampler(ram_interval).start()
     reasoning, content = [], []

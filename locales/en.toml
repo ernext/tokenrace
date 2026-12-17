@@ -175,6 +175,9 @@ ttft_answer = "Answer TTFT (s)"
 tok_s_visible = "Visible speed (tok/s)"
 reasoning_ratio = "Reasoning/answer ratio"
 prompt_hash = "Prompt hash"
+prompt_hash_content = "Prompt content hash"
+prompt_hash_params = "Params hash"
+hash_version = "Hash version"
 
 # Column explanations (? icon in tables)
 [colhelp]
@@ -186,6 +189,9 @@ tok_answer = "Tokens of the actual answer."
 estimated = "True if the server sent no usage and tokens were counted from chunks."
 split_estimated = "True if the reasoning/answer split was estimated from chunks."
 prompt_hash = "Fingerprint of the exact prompt and parameters sent (run ID excluded): same value = same workload."
+prompt_hash_content = "Hash of the messages sent only: same value means same input, even with different parameters."
+prompt_hash_params = "Hash of max tokens, temperature, seed and reasoning fields sent: same value means same settings."
+hash_version = "Version of the hash construction that produced the hashes in this row: compare rows only when the version matches."
 
 # Notes shown below the server selector (key = id in config/servers.toml)
 [server_notes]
