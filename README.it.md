@@ -5,7 +5,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org)
 [![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
 [![Licenza MIT](https://img.shields.io/badge/licenza-MIT-green)](LICENSE)
-[![Servers](https://img.shields.io/badge/servers-15-FF5A1F)](#server-supportati)
+[![Servers](https://img.shields.io/badge/servers-17-FF5A1F)](#server-supportati)
 [![Languages](https://img.shields.io/badge/UI-English%20%7C%20Italiano-lightgrey)](#lingue)
 
 [English](README.md) · **Italiano**
@@ -98,9 +98,11 @@ Se il tuo server non è in elenco ma è compatibile OpenAI, scegline uno qualsia
 | <img src="https://raw.githubusercontent.com/raullenchai/Rapid-MLX/e2114cf9e7c16dfa3c668832ea6780c02779ca89/docs/assets/logo.png" width="20" alt="">&nbsp;[Rapid-MLX](https://github.com/raullenchai/Rapid-MLX) | `http://localhost:7659/v1` | `rapid-mlx serve <model> --port 8000` | Solo Mac. L'app Rapid-MLX Desktop usa la porta 7659 e richiede la API key; la CLI usa la 8000. |
 | <img src="https://raw.githubusercontent.com/jundot/omlx/2165e75726ba83d9651dbaced61c97728da77bba/apps/omlx-web/omlx_web/static/favicon.svg" width="20" alt="">&nbsp;[oMLX](https://github.com/jundot/omlx) | `http://localhost:8000/v1` | — | Solo Mac. Avvialo dall'app oMLX: usa la porta 8000 e richiede la API key impostata nell'app. |
 | <img src="https://github.com/ml-explore.png?size=40" width="20" alt="">&nbsp;[mlx_lm.server](https://github.com/ml-explore/mlx-lm) | `http://localhost:8080/v1` | `mlx_lm.server --model <model> --port 8080` | Solo Mac. Server di riferimento MLX, senza ottimizzazioni extra. |
+| <img src="https://github.com/goodmai.png?size=40" width="20" alt="">&nbsp;[Basalt](https://github.com/goodmai/basalt) | `http://localhost:8080/v1` | `basalt serve --model <model> --rest` | Solo Mac (Apple Silicon). Server MLX in puro Swift, senza Python; chiave API non necessaria su localhost. È goodmai/basalt per Apple Silicon, non l'omotimo motore C++/CUDA per NVIDIA. |
 | <img src="https://github.com/ggml-org.png?size=40" width="20" alt="">&nbsp;[llama.cpp (llama-server)](https://github.com/ggml-org/llama.cpp) | `http://localhost:8080/v1` | `llama-server -m <file.gguf> --port 8080` | Mac, Linux, Windows. Il motore usato da Ollama e LM Studio. |
 | <img src="https://github.com/vllm-project.png?size=40" width="20" alt="">&nbsp;[vLLM](https://github.com/vllm-project/vllm) | `http://localhost:8000/v1` | `vllm serve <model>` | Linux con GPU NVIDIA/AMD. Il più usato in produzione. |
 | <img src="https://github.com/sgl-project.png?size=40" width="20" alt="">&nbsp;[SGLang](https://github.com/sgl-project/sglang) | `http://localhost:30000/v1` | `python -m sglang.launch_server --model-path <model>` | Linux con GPU NVIDIA/AMD. |
+| <img src="https://github.com/Niko1221.png?size=40" width="20" alt="">&nbsp;[Strata](https://github.com/Niko1221/Strata) | `http://localhost:8080/v1` | `strata launch` | Mac, Linux, Windows (NVIDIA/AMD/Intel/Apple). Motore per MoE grandi con streaming degli esperti su VRAM/RAM/SSD. Porta 8080 condivisa; funziona con qualsiasi chiave API (se ne hai configurata una, incollala nel campo). |
 | <img src="https://github.com/lemonade-sdk.png?size=40" width="20" alt="">&nbsp;[Lemonade](https://github.com/lemonade-sdk/lemonade) | `http://localhost:13305/api/v1` | `lemonade-server serve` | Windows/Linux, ottimizzato per AMD Ryzen AI. Le versioni vecchie usano la porta 8000. |
 | <img src="https://github.com/docker.png?size=40" width="20" alt="">&nbsp;[Docker Model Runner](https://docs.docker.com/ai/model-runner/) | `http://localhost:12434/engines/v1` | `docker desktop enable model-runner --tcp 12434` | Mac, Linux, Windows. Serve l'accesso TCP dall'host attivo. |
 | <img src="https://github.com/unslothai.png?size=40" width="20" alt="">&nbsp;[Unsloth Studio](https://github.com/unslothai/unsloth) | `http://localhost:8888/v1` | `unsloth run --model <model>` | Porta 8888 presa dagli esempi: quella vera la stampa «unsloth run» all'avvio. Serve la API key sk-unsloth-… (Studio → Impostazioni → API). |
