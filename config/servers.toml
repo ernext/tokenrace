@@ -56,6 +56,12 @@ name = "mlx_lm.server"
 url = "http://localhost:8080/v1"
 start = "mlx_lm.server --model <model> --port 8080"
 
+[[server]]
+id = "basalt"
+name = "Basalt"
+url = "http://localhost:8080/v1"
+start = "basalt serve --model <model> --rest"
+
 # --- Multipiattaforma ------------------------------------------------------
 
 [[server]]
@@ -75,6 +81,12 @@ id = "sglang"
 name = "SGLang"
 url = "http://localhost:30000/v1"
 start = "python -m sglang.launch_server --model-path <model>"
+
+[[server]]
+id = "strata"
+name = "Strata"
+url = "http://localhost:8080/v1"
+start = "strata launch"
 
 [[server]]
 id = "lemonade"
