@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5 — 2026-12-21
+
+### Added
+
+- Two preconfigured servers: **Strata** (cross-platform engine for large MoE models that stream experts across VRAM/RAM/SSD; OpenAI-compatible API, port 8080, works with any API key) and **Basalt** (MLX server in pure Swift for Apple Silicon; OpenAI-compatible API on loopback, no key needed, started with `--rest`). Both use the default "no reasoning" parameter and are not yet verified, like most of the list. 17 servers in all.
+
 ## 1.0.4 — 2026-12-17
 
 ### Added
