@@ -18,6 +18,7 @@ prompt = "📝 Prompt and parameters"
 response = "💬 Streaming response"
 live = "⏱️ Live metrics"
 results = "📊 Session results"
+gallery = "🌐 Community results"
 
 [label]
 language = "Language"
@@ -44,6 +45,20 @@ all_runs = "All runs"
 download = "⬇️ Download CSV"
 clear = "🗑️ Clear results"
 reasoning = "Reasoning"
+share = "📤 Share these runs"
+push = "🚀 Push to GitHub (pull request)"
+open_registry = "Open the results registry"
+gallery_model = "Model"
+gallery_preset = "Preset"
+gallery_params = "Parameter set"
+gallery_mine = "You (this session)"
+gallery_by_machine = "**Effective speed by machine** (tok/s, median)"
+gallery_history = "**Community history** (effective tok/s over submissions)"
+gallery_runs = "**Community runs**"
+chart_axis_machine = "Machine"
+
+[unit]
+cores = "cores"
 
 [preset]
 short = "Short"
@@ -97,6 +112,7 @@ nr_sends = "No reasoning → sends `{fields}` · {state}"
 nr_tested = "tested with this server"
 nr_untested = "not yet tested with this server"
 nr_help_suffix = "For {server} it sends: `{fields}`"
+gallery_params_opt = "{h} · {n} runs"
 
 [err]
 connect = "Cannot connect to {url}. Is the server running?"
@@ -141,6 +157,7 @@ visible = "Visible answer speed: answer tokens / (last token − request sent). 
 ratio = "Reasoning tokens for each visible answer token: reasoning tokens / answer tokens. 0 without reasoning. ≈ = estimated split."
 download = "Downloads every run of this session as a CSV file."
 clear = "Clears this session's results."
+push = "Logs in to GitHub with a code (device flow: you type it in the browser, no token to create), then opens a pull request with this session's file on the results registry."
 
 # Column names (tables and CSV)
 [col]
@@ -178,6 +195,12 @@ prompt_hash = "Prompt hash"
 prompt_hash_content = "Prompt content hash"
 prompt_hash_params = "Params hash"
 hash_version = "Hash version"
+hw_chip = "CPU / SoC"
+hw_cores = "CPU cores"
+hw_ram_gb = "Total RAM (GB)"
+hw_gpu = "GPU"
+hw_os = "Operating system"
+hw_estimated = "Hardware estimated"
 
 # Column explanations (? icon in tables)
 [colhelp]
@@ -192,6 +215,12 @@ prompt_hash = "Fingerprint of the exact prompt and parameters sent (run ID exclu
 prompt_hash_content = "Hash of the messages sent only: same value means same input, even with different parameters."
 prompt_hash_params = "Hash of max tokens, temperature, seed and reasoning fields sent: same value means same settings."
 hash_version = "Version of the hash construction that produced the hashes in this row: compare rows only when the version matches."
+hw_chip = "Processor detected at the start of the session (best effort: sysctl on Mac, /proc on Linux)."
+hw_cores = "Physical CPU cores."
+hw_ram_gb = "Total system RAM, rounded."
+hw_gpu = "Discrete GPU when detected (nvidia-smi); on Apple Silicon the GPU is inside the SoC."
+hw_os = "Operating system with version."
+hw_estimated = "True if some hardware field is a guess or is missing. About the machine description, not the token count (see «Estimated count»)."
 
 # Notes shown below the server selector (key = id in config/servers.toml)
 [server_notes]
@@ -213,3 +242,31 @@ localai = "Mac, Linux, Windows."
 jan = "Mac, Linux, Windows. In Jan: Settings → Local API Server → Start. Requires the API key set in Jan."
 koboldcpp = "Mac, Linux, Windows."
 textgen = "Mac, Linux, Windows. Start it with --api. On Mac port 5000 is taken by AirPlay Receiver: use --api-port 5005 and change the URL."
+
+# Sharing results and the public registry (1.1.0)
+[share]
+hw_estimated = "⚠️ Some hardware fields are a guess or missing (see «Hardware estimated»)."
+push_intro = "One click: TokenRace logs in to GitHub with a code and opens a pull request with this file on {repo}. Your runs become comparable for everyone."
+pushing = "Pushing to GitHub…"
+pushing_file = "Creating the pull request…"
+login_code = "Open {url} on any device and enter this code: **{code}**"
+push_ok = "Pull request opened: {url} — CI validates it and updates the public index."
+manual_intro = "One-click push needs the GitHub OAuth app configured (`github_oauth_client_id` in config/defaults.toml). Until then, share manually:"
+save_as = "Add this file to a fork of **{repo}** at the path `{path}` and open a pull request. CI validates the file and updates the public index. Results are self-reported and stay marked as such."
+err_no_runs = "Nothing to share: run a test first."
+err_flow_start = "Could not start the GitHub login. Check the connection and try again."
+err_http = "GitHub returned an error (HTTP {status}): {detail}"
+err_auth_denied = "GitHub login failed: {error}."
+err_auth_timeout = "GitHub login timed out: confirm the code within a few minutes."
+err_fork_wait = "The fork of the registry did not appear in time: try again in a minute."
+err_branch_exists = "These runs were already pushed (same timestamp): the branch exists. Run new tests to share."
+gallery_note = "Self-reported results from the community, not verified by TokenRace. Runs are comparable only when prompt and parameters are identical."
+gallery_offline = "Community results not reachable (offline, or registry {repo} has no index yet)."
+gallery_empty = "The registry is still empty: run a test and be the first to share it!"
+
+# Headers of the community table (keys not in the CSV)
+[gallerycol]
+handle = "From"
+machine = "Machine"
+submitted_at = "Submitted"
+source = "Source"

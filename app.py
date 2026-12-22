@@ -8,6 +8,7 @@ Licenza: MIT
 """
 
 import base64
+import hashlib
 import json
 import os
 import time
@@ -18,7 +19,7 @@ import altair as alt  # incluso con Streamlit
 import pandas as pd
 import streamlit as st
 
-from tokenrace import bench
+from tokenrace import __version__, bench, hardware, share
 from tokenrace.config import ROOT, load_defaults, load_prompts, load_servers
 from tokenrace.i18n import Translator, language_info
 
@@ -120,7 +121,29 @@ def make_row(ctx, rip: int, m: dict) -> dict:
         "prompt_hash_content": ctx["prompt_hash_content"],
         "prompt_hash_params": ctx["prompt_hash_params"],
         "hash_version": ctx["hash_version"],
+        **ctx["hw"],  # passaporto hardware: ultime in fondo, come vuole la regola del CSV
     }
+
+
+def machine_line(t, hw: dict) -> str:
+    """Macchina su una riga: chip · core · RAM · GPU (se dedicata) · sistema."""
+    parts = [hw["hw_chip"] or "?"]
+    if hw["hw_cores"]:
+        parts.append(f"{hw['hw_cores']} {t('unit.cores')}")
+    if hw["hw_ram_gb"]:
+        parts.append(f"{hw['hw_ram_gb']} GB")
+    gpu = hw["hw_gpu"]
+    if gpu and not gpu.startswith("Integrated in"):  # su Apple Silicon basta il chip
+        parts.append(gpu)
+    if hw["hw_os"]:
+        parts.append(hw["hw_os"])
+    return " · ".join(parts)
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def fetch_index(url: str):
+    """Indice del registro pubblico; None se offline o assente. Cache 15 minuti."""
+    return share.fetch_index(url)
 
 
 # ---------------------------------------------------------------------------
@@ -317,7 +340,7 @@ def run_test(t, ctx, prompt, run_id_label, measure, resp_box, status_box, live_b
             show_table(t, pd.DataFrame(rows)[RUN_COLUMNS].round(2))
 
 
-def render_results(t, primary_color: str):
+def render_results(t, primary_color: str, share_cfg: dict):
     ss = st.session_state
     with st.container(border=True):
         st.markdown(f"##### {t('section.results')}")
@@ -377,6 +400,143 @@ def render_results(t, primary_color: str):
         if d2.button(t("label.clear"), help=t("help.clear"), width="stretch"):
             ss.history = []
             st.rerun()
+        render_share(t, share_cfg)
+
+
+def render_share(t, cfg: dict):
+    """Pannello di condivisione: file JSON standard per il registro e, con
+    l'OAuth app configurato, pull request aperta con un click (device flow)."""
+    ss = st.session_state
+    hw = ss.hw
+    with st.expander(t("label.share")):
+        st.caption(machine_line(t, hw))
+        if hw["hw_estimated"]:
+            st.caption(t("share.hw_estimated"))
+        try:
+            sub = share.build_submission(ss.history, hw, __version__)
+        except share.ShareError as e:
+            st.error(t(f"share.err_{e.code}", **e.params))
+            return
+        path, text = share.share_files(sub)
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        repo = cfg.get("registry_repo", "")
+        client_id = (cfg.get("github_oauth_client_id")
+                     or os.environ.get("TOKENRACE_GITHUB_CLIENT_ID", ""))
+        if ss.get("share_pushed") == digest:
+            st.success(t("share.push_ok", url=ss.get("share_pr_url", "")))
+        elif client_id:
+            st.caption(t("share.push_intro", repo=repo))
+            if st.button(t("label.push"), key="push_share", type="primary",
+                         help=t("help.push")):
+                try:
+                    with st.status(t("share.pushing"), expanded=True) as status:
+                        flow = share.start_device_flow(client_id)
+                        st.write(t("share.login_code", url=flow["verification_uri"],
+                                   code=flow["user_code"]))
+                        try:
+                            token = share.poll_device_flow(client_id, flow, timeout_s=300)
+                            st.write(t("share.pushing_file"))
+                            res = share.push_submission(token, repo, sub)
+                        except share.ShareError:
+                            status.update(label=t("label.push"), state="error")
+                            raise
+                    ss.share_pushed = digest
+                    ss.share_pr_url = res["pr_url"]
+                    st.rerun()
+                except share.ShareError as e:
+                    st.error(t(f"share.err_{e.code}", **e.params))
+        else:
+            st.caption(t("share.manual_intro"))
+        st.markdown(t("share.save_as", repo=repo, path=path))
+        st.code(text, language="json")
+        st.link_button(t("label.open_registry"), f"https://github.com/{repo}")
+
+
+def machine_label(row) -> str:
+    """Etichetta macchina per i grafici: chip + GPU dedicata (se c'è)."""
+    chip = str(row.get("hw_chip") or "?")
+    gpu = str(row.get("hw_gpu") or "")
+    if gpu and not gpu.lower().startswith("integrated"):
+        return f"{chip} + {gpu}"
+    return chip
+
+
+def render_gallery(t, cfg: dict, primary_color: str):
+    """Sezione Community: i run del registro pubblico, mediana per macchina e
+    andamento nel tempo. Stringhe rese solo in tabelle di testo, mai in HTML."""
+    if not cfg.get("show_gallery", True):
+        return
+    repo = cfg.get("registry_repo", "")
+    url = cfg.get("index_url") or f"https://raw.githubusercontent.com/{repo}/main/index.json"
+    with st.container(border=True):
+        st.markdown(f"##### {t('section.gallery')}")
+        st.caption(t("share.gallery_note"))
+        data = fetch_index(url)
+        if data is None:
+            st.info(t("share.gallery_offline", repo=repo))
+            return
+        runs = [r for r in data.get("runs", []) if r.get("tok_s_eff")]
+        if not runs:
+            st.info(t("share.gallery_empty", repo=repo))
+            return
+        df = pd.DataFrame(runs)
+        df["tok_s_eff"] = pd.to_numeric(df["tok_s_eff"], errors="coerce")
+        df["machine"] = df.apply(machine_label, axis=1)
+        c1, c2 = st.columns([2, 1])
+        model = c1.selectbox(t("label.gallery_model"), sorted(df["model"].unique()),
+                             key="gallery_model")
+        d = df[df["model"] == model]
+        preset = c2.selectbox(t("label.gallery_preset"), sorted(d["prompt_type"].unique()),
+                              key=f"gallery_preset_{model}")
+        d = d[d["prompt_type"] == preset]
+        # Confrontabili solo i run con gli stessi parametri: più gruppi, si sceglie
+        if d["prompt_hash_params"].nunique() > 1:
+            hs = sorted(d["prompt_hash_params"].unique())
+            h = st.selectbox(t("label.gallery_params"), hs,
+                             key=f"gallery_params_{model}_{preset}",
+                             format_func=lambda x: t("msg.gallery_params_opt", h=x,
+                                                     n=int((d["prompt_hash_params"] == x).sum())))
+            d = d[d["prompt_hash_params"] == h]
+        g1, g2 = st.columns(2)
+        with g1:
+            st.markdown(t("label.gallery_by_machine"))
+            warm = d[~d["cold"].astype(bool)]
+            med = ((warm if len(warm) else d).groupby("machine")["tok_s_eff"]
+                   .median().rename("tok/s").reset_index())
+            mine = [r for r in st.session_state.history if r["model"] == model
+                    and r["prompt_type"] == preset and not r["cold"]]
+            if mine:
+                med.loc[len(med)] = [t("label.gallery_mine"),
+                                     pd.to_numeric(pd.Series([r["tok_s_eff"] for r in mine])).median()]
+            axis = t("label.chart_axis_machine")
+            bars = med.rename(columns={"machine": axis})
+            base = alt.Chart(bars).encode(
+                x=alt.X("tok/s:Q", title="tok/s"),
+                y=alt.Y(f"{axis}:N", sort="-x", title=None, axis=alt.Axis(labelLimit=0)),
+                tooltip=[axis, alt.Tooltip("tok/s:Q", format=".1f")])
+            chart = base.mark_bar(color=primary_color, cornerRadiusEnd=4) + base.mark_text(
+                align="left", dx=4, fontWeight="bold").encode(text=alt.Text("tok/s:Q", format=".1f"))
+            st.altair_chart(chart.properties(height=50 + 45 * len(bars)), width="stretch")
+        with g2:
+            st.markdown(t("label.gallery_history"))
+            hist = d.copy()
+            hist["when"] = pd.to_datetime(hist["submitted_at"], errors="coerce")
+            line = alt.Chart(hist).mark_point(size=70, filled=True).encode(
+                x=alt.X("when:T", title=None),
+                y=alt.Y("tok_s_eff:Q", title="tok/s"),
+                color=alt.Color("machine:N", legend=alt.Legend(title=None)),
+                tooltip=["machine", "handle", alt.Tooltip("tok_s_eff:Q", format=".1f"),
+                         "server", "submitted_at"])
+            st.altair_chart(line.properties(height=250), width="stretch")
+        st.markdown(t("label.gallery_runs"))
+        cols = ["handle", "server", "machine", "run", "cold", "ttft", "tok_s_eff",
+                "estimated", "submitted_at", "source"]
+        show = d[cols].copy()
+        show["ttft"] = pd.to_numeric(show["ttft"], errors="coerce").round(2)
+        show["tok_s_eff"] = show["tok_s_eff"].round(1)
+        headers = {c: (t(f"col.{c}") if t.has(f"col.{c}") else t(f"gallerycol.{c}"))
+                   for c in cols}
+        st.dataframe(show.rename(columns=headers), hide_index=True, width="stretch")
 
 
 # ---------------------------------------------------------------------------
@@ -396,6 +556,8 @@ def main():
     ss = st.session_state
     ss.setdefault("history", [])
     ss.setdefault("models", {})
+    if "hw" not in ss:
+        ss.hw = hardware.detect()  # passaporto hardware: rilevato una volta per sessione
 
     # Lingua: scelta nell'intestazione e ricordata nell'URL (?lang=it).
     # Se l'URL cambia da fuori (link, ricarica), ha la precedenza sulla scelta in memoria.
@@ -439,14 +601,16 @@ def main():
 
     if start and model:
         ctx = {"server": server, "base_url": base_url, "api_key": api_key, "model": model,
-               "preset": ss.preset, "lang": lang, "params": params}
+               "preset": ss.preset, "lang": lang, "params": params, "hw": ss.hw}
         run_test(t, ctx, prompt, prompt_texts["run_id"], measure, resp_box, status_box, live_box,
                  reps_box)
     else:
         resp_box.caption(t("msg.response_placeholder"))
         live_box.caption(t("msg.live_placeholder"))
 
-    render_results(t, ui["primary_color"])
+    share_cfg = defaults.get("share", {})
+    render_results(t, ui["primary_color"], share_cfg)
+    render_gallery(t, share_cfg, ui["primary_color"])
     repo = ui["repo_url"]
     st.markdown(f'<div class="tr-footer">TokenRace · {t("app.footer")} · '
                 f'<a href="{repo}" target="_blank">{repo.removeprefix("https://")}</a></div>',

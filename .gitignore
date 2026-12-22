@@ -10,6 +10,9 @@ dist/
 # Risultati esportati
 *.csv
 
+# Cartella di lavoro temporanea degli agenti: mai committare, pulire a fine lavoro
+.tmp/
+
 # Configurazioni locali di editor e strumenti
 .claude/
 .vscode/

@@ -18,6 +18,7 @@ prompt = "📝 Prompt e parametri"
 response = "💬 Risposta in streaming"
 live = "⏱️ Misure in tempo reale"
 results = "📊 Risultati della sessione"
+gallery = "🌐 Risultati della community"
 
 [label]
 language = "Lingua"
@@ -44,6 +45,20 @@ all_runs = "Tutte le ripetizioni"
 download = "⬇️ Scarica CSV"
 clear = "🗑️ Svuota risultati"
 reasoning = "Ragionamento"
+share = "📤 Condividi questi run"
+push = "🚀 Pusha su GitHub (pull request)"
+open_registry = "Apri il registro dei risultati"
+gallery_model = "Modello"
+gallery_preset = "Preset"
+gallery_params = "Set di parametri"
+gallery_mine = "Tu (questa sessione)"
+gallery_by_machine = "**Velocità efficace per macchina** (tok/s, mediana)"
+gallery_history = "**Storia della community** (tok/s efficaci nel tempo)"
+gallery_runs = "**Run della community**"
+chart_axis_machine = "Macchina"
+
+[unit]
+cores = "core"
 
 [preset]
 short = "Breve"
@@ -97,6 +112,7 @@ nr_sends = "Senza ragionamento → invia `{fields}` · {state}"
 nr_tested = "provato con questo server"
 nr_untested = "non ancora provato con questo server"
 nr_help_suffix = "Per {server} invia: `{fields}`"
+gallery_params_opt = "{h} · {n} run"
 
 [err]
 connect = "Impossibile connettersi a {url}. Il server è avviato?"
@@ -141,6 +157,7 @@ visible = "Velocità della risposta visibile: token risposta / (ultimo token −
 ratio = "Token di ragionamento per ogni token della risposta visibile: token ragionamento / token risposta. 0 senza ragionamento. ≈ = ripartizione stimata."
 download = "Scarica tutte le ripetizioni della sessione in un file CSV."
 clear = "Cancella lo storico dei risultati di questa sessione."
+push = "Entra su GitHub con un codice (device flow: lo inserisci nel browser, nessun token da creare) e apre una pull request con il file di questa sessione nel registro dei risultati."
 
 # Nomi delle colonne (tabelle e CSV)
 [col]
@@ -178,6 +195,12 @@ prompt_hash = "Hash del prompt"
 prompt_hash_content = "Hash del contenuto"
 prompt_hash_params = "Hash dei parametri"
 hash_version = "Versione hash"
+hw_chip = "CPU / SoC"
+hw_cores = "Core CPU"
+hw_ram_gb = "RAM totale (GB)"
+hw_gpu = "GPU"
+hw_os = "Sistema operativo"
+hw_estimated = "Hardware stimato"
 
 # Spiegazioni delle colonne (icona ? nelle tabelle)
 [colhelp]
@@ -192,6 +215,12 @@ prompt_hash = "Impronta del prompt e dei parametri inviati (ID di run escluso): 
 prompt_hash_content = "Hash dei soli messaggi inviati: stesso valore significa stesso input, anche con parametri diversi."
 prompt_hash_params = "Hash di max token, temperatura, seed e campi di ragionamento inviati: stesso valore significa stesse impostazioni."
 hash_version = "Versione della costruzione che ha generato gli hash di questa riga: confronta le righe solo a versione uguale."
+hw_chip = "Processore rilevato all'apertura della sessione (best effort: sysctl su Mac, /proc su Linux)."
+hw_cores = "Core fisici della CPU."
+hw_ram_gb = "RAM totale del sistema, arrotondata."
+hw_gpu = "GPU dedicata quando rilevata (nvidia-smi); su Apple Silicon la GPU è dentro il SoC."
+hw_os = "Sistema operativo con versione."
+hw_estimated = "Vero se qualche campo hardware è una stima o manca. Riguarda la descrizione della macchina, non il conteggio dei token (vedi «Conteggio stimato»)."
 
 # Note mostrate sotto il selettore del server (chiave = id in config/servers.toml)
 [server_notes]
@@ -213,3 +242,31 @@ localai = "Mac, Linux, Windows."
 jan = "Mac, Linux, Windows. In Jan: Impostazioni → Local API Server → Avvia. Richiede la API key impostata in Jan."
 koboldcpp = "Mac, Linux, Windows."
 textgen = "Mac, Linux, Windows. Avvialo con --api. Su Mac la porta 5000 è occupata dal Ricevitore AirPlay: usa --api-port 5005 e cambia l'URL."
+
+# Condivisione dei risultati e registro pubblico (1.1.0)
+[share]
+hw_estimated = "⚠️ Alcuni campi hardware sono una stima o mancano (vedi «Hardware stimato»)."
+push_intro = "Un click: TokenRace entra su GitHub con un codice e apre una pull request con questo file su {repo}. I tuoi run diventano confrontabili da tutti."
+pushing = "Push su GitHub…"
+pushing_file = "Creo la pull request…"
+login_code = "Apri {url} su un qualsiasi dispositivo e inserisci questo codice: **{code}**"
+push_ok = "Pull request aperta: {url} — la CI la valida e aggiorna l'indice pubblico."
+manual_intro = "Il push con un click richiede l'OAuth app di GitHub (`github_oauth_client_id` in config/defaults.toml). Fino ad allora, condividi a mano:"
+save_as = "Aggiungi questo file a un fork di **{repo}** nel percorso `{path}` e apri una pull request. La CI valida il file e aggiorna l'indice pubblico. I risultati sono auto-dichiarati e restano marcati come tali."
+err_no_runs = "Niente da condividere: esegui prima un test."
+err_flow_start = "Impossibile avviare l'accesso a GitHub. Controlla la connessione e riprova."
+err_http = "GitHub ha risposto con un errore (HTTP {status}): {detail}"
+err_auth_denied = "Accesso a GitHub non riuscito: {error}."
+err_auth_timeout = "Accesso a GitHub scaduto: conferma il codice entro pochi minuti."
+err_fork_wait = "Il fork del registro non è comparso in tempo: riprova fra un minuto."
+err_branch_exists = "Questi run sono già stati spinti (stesso istante): il branch esiste. Esegui nuovi test per condividere."
+gallery_note = "Risultati auto-dichiarati dalla community, non verificati da TokenRace. I run sono confrontabili solo con prompt e parametri identici."
+gallery_offline = "Risultati della community non raggiungibili (offline, o il registro {repo} non ha ancora l'indice)."
+gallery_empty = "Il registro è ancora vuoto: esegui un test e condividi per primo!"
+
+# Intestazioni della tabella community (chiavi non presenti nel CSV)
+[gallerycol]
+handle = "Da"
+machine = "Macchina"
+submitted_at = "Inviato"
+source = "Fonte"
