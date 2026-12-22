@@ -261,6 +261,7 @@ err_auth_timeout = "GitHub login timed out: confirm the code within a few minute
 err_fork_wait = "The fork of the registry did not appear in time: try again in a minute."
 err_branch_exists = "These runs were already pushed (same timestamp): the branch exists. Run new tests to share."
 gallery_note = "Self-reported results from the community, not verified by TokenRace. Runs are comparable only when prompt and parameters are identical."
+gallery_snapshot = "⚠️ Offline: showing the data snapshot bundled with the package ({when})."
 gallery_offline = "Community results not reachable (offline, or registry {repo} has no index yet)."
 gallery_empty = "The registry is still empty: run a test and be the first to share it!"
 

@@ -21,7 +21,7 @@ MACHINE_KEYS = ("hw_chip", "hw_cores", "hw_ram_gb", "hw_gpu", "hw_os", "hw_estim
 
 
 def main() -> int:
-    repo = os.environ.get("GITHUB_REPOSITORY", "ernext/tokenrace-results")
+    repo = os.environ.get("GITHUB_REPOSITORY", "ernext/tokenrace")
     sha = os.environ.get("GITHUB_SHA", "main")
     rows = []
     for path in sorted((ROOT / "runs").rglob("*.json")):
@@ -30,7 +30,8 @@ def main() -> int:
         m = NAME_RE.match(path.name)
         handle = m.group(1) if m else path.stem
         rel = path.relative_to(ROOT).as_posix()
-        source = f"https://github.com/{repo}/blob/{sha}/{rel}"
+        # il percorso pubblico è sotto registry/ nella repo principale
+        source = f"https://github.com/{repo}/blob/{sha}/registry/{rel}"
         machine = {k: sub["machine"].get(k) for k in MACHINE_KEYS}
         for run in sub["runs"]:
             rows.append({"file": rel, "source": source, "handle": handle,

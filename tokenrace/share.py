@@ -1,9 +1,10 @@
 """Condivisione dei risultati: file JSON standard e push con un click (1.1.0).
 
-Il registro pubblico dei risultati è un repository GitHub (config/defaults.toml
-→ [share] registry_repo): ogni contributore invia i propri run aprendo una pull
-request; la CI del repository valida i file e rigenera index.json, che l'app
-legge per i grafici della sezione «Community».
+Il registro pubblico dei risultati è la cartella registry/ di questo repository:
+ogni contributore invia i propri run aprendo una pull request; la CI valida i
+file e rigenera registry/index.json, che l'app legge per i grafici della sezione
+«Community». Una copia di index.json viaggia dentro il pacchetto, così la galleria
+funziona anche offline (come snapshot datato).
 
 Due cammini:
 - push con un click: OAuth device flow (l'utente inserisce un codice nel browser,
@@ -77,9 +78,9 @@ def build_submission(rows: list[dict], hw: dict, app_version: str) -> dict:
 
 
 def submission_filename(handle: str, submitted_at: str) -> str:
-    """runs/AAAA/MM/<handle>-<AAAAMMDD-HHMMSS>.json, handle slugato."""
+    """registry/runs/AAAA/MM/<handle>-<AAAAMMDD-HHMMSS>.json, handle slugato."""
     compact = re.sub(r"\D", "", submitted_at)[:14]
-    return (f"runs/{submitted_at[:4]}/{submitted_at[5:7]}/"
+    return (f"registry/runs/{submitted_at[:4]}/{submitted_at[5:7]}/"
             f"{slug(handle)}-{compact[:8]}-{compact[8:]}.json")
 
 
@@ -115,7 +116,11 @@ def submission_body(submission: dict, path: str) -> str:
                      f"| {'yes' if r['cold'] else ''} | {r['ttft']:.2f} "
                      f"| {(r['tok_s_eff'] or 0):.1f} |")
     lines += ["", f"File: `{path}` · runs comparable by `prompt_hash_params` "
-              f"(hash_version {submission['runs'][0]['hash_version']})."]
+              f"(hash_version {submission['runs'][0]['hash_version']}).",
+              "",
+              "Checklist: [x] measured with TokenRace · [x] hardware fields not edited "
+              "by hand · [x] I consent to publishing these numbers · "
+              "[x] no private hostnames (the `url` column is excluded by design)"]
     return "\n".join(lines)
 
 

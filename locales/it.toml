@@ -261,6 +261,7 @@ err_auth_timeout = "Accesso a GitHub scaduto: conferma il codice entro pochi min
 err_fork_wait = "Il fork del registro non è comparso in tempo: riprova fra un minuto."
 err_branch_exists = "Questi run sono già stati spinti (stesso istante): il branch esiste. Esegui nuovi test per condividere."
 gallery_note = "Risultati auto-dichiarati dalla community, non verificati da TokenRace. I run sono confrontabili solo con prompt e parametri identici."
+gallery_snapshot = "⚠️ Offline: mostro lo snapshot dei dati incorporato nel pacchetto ({when})."
 gallery_offline = "Risultati della community non raggiungibili (offline, o il registro {repo} non ha ancora l'indice)."
 gallery_empty = "Il registro è ancora vuoto: esegui un test e condividi per primo!"
 

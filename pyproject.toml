@@ -38,6 +38,8 @@ packages = ["tokenrace"]
 "locales" = "tokenrace/_data/locales"
 "assets" = "tokenrace/_data/assets"
 ".streamlit/config.toml" = "tokenrace/_data/.streamlit/config.toml"
+# Snapshot del registro dei risultati: la sezione Community funziona anche offline
+"registry/index.json" = "tokenrace/_data/registry/index.json"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -46,6 +48,7 @@ include = [
     "/config",
     "/locales",
     "/assets",
+    "/registry",
     "/.streamlit/config.toml",
     "/README.md",
     "/README.it.md",

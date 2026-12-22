@@ -2,10 +2,10 @@ name: Validate submissions
 
 on:
   pull_request:
-    paths: ["runs/**"]
+    paths: ["registry/runs/**"]
   push:
     branches: [main]
-    paths: ["runs/**"]
+    paths: ["registry/runs/**"]
 
 jobs:
   validate:
@@ -16,4 +16,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate all submission files
-        run: python tools/validate.py
+        run: python registry/tools/validate.py

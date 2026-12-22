@@ -146,6 +146,16 @@ def fetch_index(url: str):
     return share.fetch_index(url)
 
 
+@st.cache_data(show_spinner=False)
+def load_snapshot():
+    """Snapshot dell'indice incorporato nel pacchetto (registry/index.json):
+    serve alla sezione Community quando la rete non c'è. Può mancare: None."""
+    try:
+        return json.loads((ROOT / "registry" / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 # ---------------------------------------------------------------------------
 # Sezioni della pagina
 # ---------------------------------------------------------------------------
@@ -467,11 +477,15 @@ def render_gallery(t, cfg: dict, primary_color: str):
     if not cfg.get("show_gallery", True):
         return
     repo = cfg.get("registry_repo", "")
-    url = cfg.get("index_url") or f"https://raw.githubusercontent.com/{repo}/main/index.json"
+    url = cfg.get("index_url") or f"https://raw.githubusercontent.com/{repo}/main/registry/index.json"
     with st.container(border=True):
         st.markdown(f"##### {t('section.gallery')}")
         st.caption(t("share.gallery_note"))
         data = fetch_index(url)
+        if data is None:
+            data = load_snapshot()
+            if data is not None:
+                st.caption(t("share.gallery_snapshot", when=data.get("updated_at", "—")))
         if data is None:
             st.info(t("share.gallery_offline", repo=repo))
             return

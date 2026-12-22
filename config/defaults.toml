@@ -27,13 +27,15 @@ primary_color = "#FF5A1F"
 repo_url = "https://github.com/ernext/tokenrace"
 
 [share]
-# Registro pubblico dei risultati: repository GitHub «owner/repo» (nasce dalla
-# cartella registry/ di questa repo, vedi registry/README.md).
-registry_repo = "ernext/tokenrace-results"
+# Registro pubblico dei risultati: la cartella registry/ di questa repo. Ogni
+# invio è una pull request con un file in registry/runs/; la CI lo valida e
+# rigenera registry/index.json (una copia viaggia nel pacchetto per la galleria
+# offline).
+registry_repo = "ernext/tokenrace"
 # client_id dell'OAuth app per il push con un click (device flow). Il client_id
 # non è un segreto: il device flow non ne prevede nessuno. Vuoto = condivisione
 # manuale (file JSON + istruzioni). Si può dare anche con la variabile
 # d'ambiente TOKENRACE_GITHUB_CLIENT_ID.
 github_oauth_client_id = ""
-index_url = ""             # URL di index.json; vuoto → ricavato da registry_repo
+index_url = ""             # URL dell'indice; vuoto → registry/index.json di registry_repo su main
 show_gallery = true        # sezione «Community» in fondo alla pagina
