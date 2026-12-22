@@ -29,8 +29,10 @@ A small [Streamlit](https://streamlit.io) app: pick a server and a model, start 
 - Reasoning models timed correctly, with reasoning and answer tokens shown separately, plus a **No reasoning** switch.
 - First run marked "cold" and excluded from the median.
 - Summary with median, min and max, a chart per server and model, CSV export.
+- **Hardware passport**: every CSV row carries the machine that measured — CPU/SoC, cores, RAM, GPU and OS — because a number without its machine is just a number.
+- **Share your runs** with the public results registry: a standard JSON file and a pull request, opened with one click from the app (GitHub device-flow login, no tokens to create). A **Community** section charts everyone's medians by machine, comparably.
 - English and Italian interface; servers, defaults and texts in easy-to-edit TOML files.
-- Fully local: no database, accounts or telemetry.
+- Fully local: no database, accounts or telemetry. Results leave your machine only when you share them.
 
 ## Example results
 
@@ -153,6 +155,27 @@ Some models reason anyway: the app shows a warning in that case.
 
 With the switch off, servers with a tested parameter are asked for reasoning explicitly (`enable_thinking: true`), so they all run in the same mode. Ollama needs no field because reasoning is its default; untested servers get no extra field.
 
+## Share your results
+
+Since 1.1.0 the CSV has six more columns — CPU/SoC, cores, total RAM, GPU, OS and a
+`hw_estimated` flag — detected at startup, best effort: a number without its machine
+is not comparable.
+
+**Share these runs** turns the session into a standard JSON file for the
+[results registry](https://github.com/ernext/tokenrace-results): one pull request per
+submission, CI validates every file and rebuilds the public index. With a GitHub OAuth
+app configured (`github_oauth_client_id` in `config/defaults.toml`) one click logs you
+in with a code — GitHub device flow, no tokens to create — and opens the pull request
+for you through the REST API: no git binary needed. Without it the app shows the file
+and the few manual steps. The `url` column never enters the file: private hostnames
+stay home.
+
+The **Community** section reads the registry index: median effective speed by machine
+and submissions over time for the model and preset you pick. Runs are grouped only
+when the params hash and hash version match — comparable means comparable. Everything
+is self-reported and labelled as such: the registry makes results comparable, not
+certified, and every row links back to its commit.
+
 ## Project structure
 
 ```
@@ -161,13 +184,16 @@ tokenrace/
   bench.py           measuring logic (streaming, timing, RAM, token counts), no Streamlit
   cli.py             the `tokenrace` command
   config.py          reads the TOML files
+  hardware.py        hardware passport: CPU, cores, RAM, GPU, OS (best effort)
   i18n.py            translations
+  share.py           results registry: JSON file, device flow, pull request via REST API
 config/
   servers.toml       preconfigured servers
-  defaults.toml      default parameters, timeouts, languages, colours
+  defaults.toml      default parameters, timeouts, languages, colours, registry
   prompts.toml       preset prompt texts, per language
 locales/
   en.toml, it.toml   interface texts
+registry/            the results registry repository: schema, CI validator, index builder
 assets/style.css     visual style
 assets/logo/         mascot, icon and favicon (SVG + PNG)
 tools/make_logo.py   regenerates the logo: python tools/make_logo.py --png

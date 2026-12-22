@@ -29,8 +29,10 @@ Una piccola app [Streamlit](https://streamlit.io): scegli server e modello, avvi
 - Modelli con ragionamento cronometrati correttamente, con token di ragionamento e di risposta separati, e interruttore **Senza ragionamento**.
 - Prima ripetizione segnata "a freddo" ed esclusa dalla mediana.
 - Riepilogo con mediana, minimo e massimo, grafico per server e modello ed export CSV.
+- **Passaporto hardware**: ogni riga del CSV porta la macchina che ha misurato — CPU/SoC, core, RAM, GPU e sistema operativo — perché un numero senza la sua macchina è solo un numero.
+- **Condividi i tuoi run** con il registro pubblico dei risultati: un file JSON standard e una pull request, aperta con un click dall'app (login GitHub con device flow, nessun token da creare). La sezione **Community** mette a confronto le mediane di tutti, divise per macchina.
 - Interfaccia in inglese e italiano; server, valori predefiniti e testi in file TOML facili da modificare.
-- Tutto locale: niente database, account o telemetria.
+- Tutto locale: niente database, account o telemetria. I risultati escono dalla tua macchina solo quando li condividi.
 
 ## Risultati di esempio
 
@@ -153,6 +155,27 @@ Alcuni modelli ragionano comunque: in quel caso l'app mostra un avviso.
 
 Con l'interruttore spento, ai server con il parametro provato il ragionamento viene chiesto in modo esplicito (`enable_thinking: true`), così girano tutti nella stessa modalità. Ollama non ha bisogno di campi perché il ragionamento è il suo predefinito; ai server non provati non viene inviato nessun campo in più.
 
+## Condividi i tuoi risultati
+
+Dalla 1.1.0 il CSV ha sei colonne in più — CPU/SoC, core, RAM totale, GPU, sistema
+operativo e il flag `hw_estimated` — rilevate all'avvio, best effort: un numero senza
+la sua macchina non è confrontabile.
+
+**Condividi questi run** trasforma la sessione in un file JSON standard per il
+[registro dei risultati](https://github.com/ernext/tokenrace-results): una pull request
+per invio, la CI valida ogni file e rigenera l'indice pubblico. Con un'OAuth app di
+GitHub configurata (`github_oauth_client_id` in `config/defaults.toml`) un click ti
+fa entrare con un codice — device flow GitHub, nessun token da creare — e apre la pull
+request per te via API REST: serve niente del binario git. Senza, l'app mostra il file
+e i pochi passaggi manuali. La colonna `url` non entra mai nel file: i nomi delle
+macchine in rete restano a casa.
+
+La sezione **Community** legge l'indice del registro: mediana della velocità efficace
+per macchina e invii nel tempo, per il modello e il preset che scegli. I run sono
+affiancati solo se hash dei parametri e versione hash coincidono — confrontabile vuol
+dire confrontabile. Tutto è auto-dichiarato e marcato come tale: il registro rende i
+risultati confrontabili, non certificati, e ogni riga rimanda al suo commit.
+
 ## Struttura del progetto
 
 ```
@@ -161,13 +184,16 @@ tokenrace/
   bench.py           logica di misura (streaming, cronometro, RAM, token), senza Streamlit
   cli.py             il comando `tokenrace`
   config.py          lettura dei file TOML
+  hardware.py        passaporto hardware: CPU, core, RAM, GPU, sistema (best effort)
   i18n.py            traduzioni
+  share.py           registro risultati: file JSON, device flow, pull request via API REST
 config/
   servers.toml       server preconfigurati
-  defaults.toml      parametri predefiniti, timeout, lingue, colori
+  defaults.toml      parametri predefiniti, timeout, lingue, colori, registro
   prompts.toml       testi dei prompt pronti, per lingua
 locales/
   en.toml, it.toml   testi dell'interfaccia
+registry/            il repository del registro: schema, validatore CI, generatore d'indice
 assets/style.css     stile grafico
 assets/logo/         mascotte, icona e favicon (SVG + PNG)
 tools/make_logo.py   rigenera il logo: python tools/make_logo.py --png
