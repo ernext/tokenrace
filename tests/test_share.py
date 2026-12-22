@@ -28,7 +28,7 @@ CSV_ORDER = [
     "hw_chip", "hw_cores", "hw_ram_gb", "hw_gpu", "hw_os", "hw_estimated",
 ]
 
-TARGET = "ernext/tokenrace-results"
+TARGET = "ernext/tokenrace"
 
 
 def fake_row(run: int = 1) -> dict:
@@ -76,7 +76,7 @@ class SubmissionTest(unittest.TestCase):
 
     def test_filename_pattern(self):
         path = share.submission_filename("Valerio Dolci", "2026-12-22 15:00:00")
-        self.assertEqual(path, "runs/2026/12/valerio-dolci-20261222-150000.json")
+        self.assertEqual(path, "registry/runs/2026/12/valerio-dolci-20261222-150000.json")
 
     def test_build_without_rows_fails_cleanly(self):
         with self.assertRaises(share.ShareError):
@@ -121,6 +121,13 @@ class SchemaParityTest(unittest.TestCase):
         bad["runs"][0]["tok_s_eff"] = 9e9          # fuori bounds
         bad["runs"][1]["prompt_hash"] = "zz"       # hash non valido
         self.assertTrue(self.validate.check_submission(bad, "test.json"))
+
+    def test_bundled_index_readable(self):
+        """registry/index.json deve esserci e leggibile: è lo snapshot nel pacchetto."""
+        with open("registry/index.json", encoding="utf-8") as f:
+            index = json.load(f)
+        self.assertEqual(index["schema_version"], 1)
+        self.assertIsInstance(index["runs"], list)
 
 
 class CsvOrderGuardTest(unittest.TestCase):
@@ -167,10 +174,10 @@ class FakeGitHub(BaseHTTPRequestHandler):
         elif self.path == f"/repos/{TARGET}":
             self._send(200, {"default_branch": "main",
                              "permissions": {"push": s.push_on_target}})
-        elif self.path == f"/repos/{s.login}/tokenrace-results":
+        elif self.path == f"/repos/{s.login}/tokenrace":
             self._send(200, {"default_branch": "main"}) if s.fork_created \
                 else self._send(404, {"message": "Not Found"})
-        elif self.path.startswith(f"/repos/{s.login}/tokenrace-results/git/ref/"):
+        elif self.path.startswith(f"/repos/{s.login}/tokenrace/git/ref/"):
             self._send(200, {"object": {"sha": "basesha123"}})
         else:
             self._send(404, {"message": f"unexpected GET {self.path}"})
@@ -194,7 +201,7 @@ class FakeGitHub(BaseHTTPRequestHandler):
             s.calls.append("fork")
             s.fork_created = True
             self._send(202, {})
-        elif self.path == f"/repos/{s.login}/tokenrace-results/git/refs":
+        elif self.path == f"/repos/{s.login}/tokenrace/git/refs":
             s.ref = body
             self._send(201, body)
         elif self.path == f"/repos/{TARGET}/pulls":
@@ -205,7 +212,7 @@ class FakeGitHub(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         s, body = self.server, self._body()
-        if self.path.startswith(f"/repos/{s.login}/tokenrace-results/contents/runs/"):
+        if self.path.startswith(f"/repos/{s.login}/tokenrace/contents/registry/runs/"):
             s.file_put = (self.path, body)
             self._send(201, {})
         else:
@@ -258,7 +265,7 @@ class PushFlowTest(unittest.TestCase):
                                     sleep=self.noop)
         self.assertEqual(res["pr_url"], "http://github.test/pull/1")
         self.assertRegex(res["filename"],
-                         r"^runs/\d{4}/\d{2}/tester-\d{8}-\d{6}\.json$")
+                         r"^registry/runs/\d{4}/\d{2}/tester-\d{8}-\d{6}\.json$")
         # fork creato perché tester non può scrivere sul target
         self.assertIn("fork", self.server.calls)
         # branch creato dal default branch del target
