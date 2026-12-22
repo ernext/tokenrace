@@ -5,7 +5,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org)
 [![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
 [![License MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Servers](https://img.shields.io/badge/servers-17-FF5A1F)](#supported-servers)
+[![Servers](https://img.shields.io/badge/servers-18-FF5A1F)](#supported-servers)
 [![Languages](https://img.shields.io/badge/UI-English%20%7C%20Italiano-lightgrey)](#languages)
 
 **English** · [Italiano](README.it.md)
@@ -103,6 +103,7 @@ If your server is not listed but is OpenAI-compatible, pick any entry and change
 | <img src="https://github.com/vllm-project.png?size=40" width="20" alt="">&nbsp;[vLLM](https://github.com/vllm-project/vllm) | `http://localhost:8000/v1` | `vllm serve <model>` | Linux with NVIDIA/AMD GPU. The most widely used in production. |
 | <img src="https://github.com/sgl-project.png?size=40" width="20" alt="">&nbsp;[SGLang](https://github.com/sgl-project/sglang) | `http://localhost:30000/v1` | `python -m sglang.launch_server --model-path <model>` | Linux with NVIDIA/AMD GPU. |
 | <img src="https://github.com/Niko1221.png?size=40" width="20" alt="">&nbsp;[Strata](https://github.com/Niko1221/Strata) | `http://localhost:8080/v1` | `strata launch` | Mac, Linux, Windows (NVIDIA/AMD/Intel/Apple). Engine for large MoE models streaming experts across VRAM/RAM/SSD. Shares port 8080; works with any API key (if you configured one, paste it in the field). |
+| <img src="https://raw.githubusercontent.com/ValerioDolci/capy-flash/5f911dd8d75cabf7dd533b4b42414f2c3c7fcdec/docs/logo/capy-flash-mark.svg" width="20" alt="">&nbsp;[capy-flash](https://github.com/ValerioDolci/capy-flash) | `http://localhost:8080/v1` | `./serve-<model>.sh <file.ninfer>` | Linux with one or two 16 GB NVIDIA RTX 50 GPUs (Blackwell). Engine for large MoE models, with experts in RAM and a VRAM cache. Shares port 8080. NemoChonk, Muse Glimmer and Inkling always reason: "no reasoning" selects their lowest effort. |
 | <img src="https://github.com/lemonade-sdk.png?size=40" width="20" alt="">&nbsp;[Lemonade](https://github.com/lemonade-sdk/lemonade) | `http://localhost:13305/api/v1` | `lemonade-server serve` | Windows/Linux, optimized for AMD Ryzen AI. Older versions use port 8000. |
 | <img src="https://github.com/docker.png?size=40" width="20" alt="">&nbsp;[Docker Model Runner](https://docs.docker.com/ai/model-runner/) | `http://localhost:12434/engines/v1` | `docker desktop enable model-runner --tcp 12434` | Mac, Linux, Windows. Host-side TCP access must be enabled. |
 | <img src="https://github.com/unslothai.png?size=40" width="20" alt="">&nbsp;[Unsloth Studio](https://github.com/unslothai/unsloth) | `http://localhost:8888/v1` | `unsloth run --model <model>` | Port 8888 comes from examples: «unsloth run» prints the real one at startup. Needs the sk-unsloth-… API key (Studio → Settings → API). |
@@ -144,6 +145,7 @@ The **No reasoning** switch sends a different parameter depending on the server 
 - LM Studio: `reasoning_effort: "none"` plus `chat_template_kwargs` ✅
 - oMLX: `chat_template_kwargs: {"enable_thinking": false}` ✅
 - Rapid-MLX: `chat_template_kwargs: {"enable_thinking": false}` ✅
+- capy-flash: `chat_template_kwargs: {"enable_thinking": false}` ✅
 - text-generation-webui: `enable_thinking: false`
 - all others (llama.cpp, MLX, vLLM, SGLang…): `chat_template_kwargs: {"enable_thinking": false}`
 

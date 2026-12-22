@@ -89,6 +89,13 @@ url = "http://localhost:8080/v1"
 start = "strata launch"
 
 [[server]]
+id = "capyflash"
+name = "capy-flash"
+url = "http://localhost:8080/v1"
+start = "./serve-<model>.sh <file.ninfer>"
+no_reasoning_tested = true
+
+[[server]]
 id = "lemonade"
 name = "Lemonade"
 url = "http://localhost:13305/api/v1"
