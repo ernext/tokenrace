@@ -4,7 +4,7 @@
 
 ### Added
 
-- Preconfigured server: **capy-flash** (Linux, one or two 16 GB NVIDIA RTX 50 GPUs): engine for large MoE models with experts in RAM and a VRAM cache; OpenAI-compatible API on port 8080. First server contributed by an outside developer with the "no reasoning" parameter already verified on real hardware: thinking turns off on the Qwen families, while NemoChonk, Muse Glimmer and Inkling fall back to their lowest effort, as the server note says. Thanks Valerio Dolci! 18 servers in all.
+- Preconfigured server: **capy-flash** (Linux, one or two 16 GB NVIDIA RTX 50 GPUs): engine for large MoE models with experts in RAM and a VRAM cache; OpenAI-compatible API on port 8080. First external server contribution, with the "no reasoning" parameter already verified on real hardware: thinking turns off on the Qwen families, while NemoChonk, Muse Glimmer and Inkling fall back to their lowest effort, as the server note says. Thanks Valerio Dolci! 18 servers in all.
 
 ## 1.0.5 — 2026-12-21
 
