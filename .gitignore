@@ -19,3 +19,8 @@ dist/
 .idea/
 .DS_Store
 .streamlit/secrets.toml
+
+# File locali dell'autore: guida agenti, appunti e materiali video (non versionati)
+/AGENTS.md
+/CLAUDE.md
+/video/
