@@ -162,8 +162,10 @@ Since 1.1.0 the CSV has six more columns — CPU/SoC, cores, total RAM, GPU, OS 
 is not comparable.
 
 **Share these runs** turns the session into a standard JSON file for the
-[results registry](https://github.com/ernext/tokenrace-results): one pull request per
-submission, CI validates every file and rebuilds the public index. With a GitHub OAuth
+[results registry](https://github.com/ernext/tokenrace/tree/main/registry) — the
+`registry/` folder of this repository: one pull request per submission, CI validates
+every file and rebuilds the public index, and a snapshot travels inside the package so
+the gallery works offline. With a GitHub OAuth
 app configured (`github_oauth_client_id` in `config/defaults.toml`) one click logs you
 in with a code — GitHub device flow, no tokens to create — and opens the pull request
 for you through the REST API: no git binary needed. Without it the app shows the file

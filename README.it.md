@@ -162,8 +162,10 @@ operativo e il flag `hw_estimated` — rilevate all'avvio, best effort: un numer
 la sua macchina non è confrontabile.
 
 **Condividi questi run** trasforma la sessione in un file JSON standard per il
-[registro dei risultati](https://github.com/ernext/tokenrace-results): una pull request
-per invio, la CI valida ogni file e rigenera l'indice pubblico. Con un'OAuth app di
+[registro dei risultati](https://github.com/ernext/tokenrace/tree/main/registry), la
+cartella `registry/` di questa repository: una pull request
+per invio, la CI valida ogni file e rigenera l'indice pubblico, e uno snapshot viaggia
+nel pacchetto così la galleria funziona anche offline. Con un'OAuth app di
 GitHub configurata (`github_oauth_client_id` in `config/defaults.toml`) un click ti
 fa entrare con un codice — device flow GitHub, nessun token da creare — e apre la pull
 request per te via API REST: serve niente del binario git. Senza, l'app mostra il file
