@@ -36,6 +36,6 @@ registry_repo = "ernext/tokenrace"
 # non è un segreto: il device flow non ne prevede nessuno. Vuoto = condivisione
 # manuale (file JSON + istruzioni). Si può dare anche con la variabile
 # d'ambiente TOKENRACE_GITHUB_CLIENT_ID.
-github_oauth_client_id = ""
+github_oauth_client_id = "Ov23limGCzDAMs5nKvWx"
 index_url = ""             # URL dell'indice; vuoto → registry/index.json di registry_repo su main
 show_gallery = true        # sezione «Community» in fondo alla pagina
